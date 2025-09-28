@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>頭の元気チェック</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none; /* Safari */
+            -ms-user-select: none; /* IE 10+ */
+            user-select: none; /* Standard syntax */
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* Disable scrolling */
+            background-color: #fffef5; /* Changed background to match container */
+            font-family: "ヒラギノ丸ゴ ProN", "Hiragino Maru Gothic ProN", "メイリオ", Meiryo, sans-serif;
+            color: #4a4a4a;
+        }
+
+        .device-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        /* Aspect ratio handling */
+        @media (min-aspect-ratio: 16/9) {
+            .container {
+                width: calc(100vh * 16 / 9);
+                height: 100vh;
+            }
+        }
+
+        @media (max-aspect-ratio: 16/9) {
+            .container {
+                width: 100vw;
+                height: calc(100vw * 9 / 16);
+            }
+        }
+
+        .container {
+            background-color: #fffef5;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5); /* Add shadow for device effect */
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8fbc8f 0%, #90ee90 100%);
+            color: #2d5016;
+            padding: 1.5vh 2vw;
+            text-align: center;
+            border-bottom: 2px solid #7daa7d;
+        }
+
+        .header h1 {
+            font-size: 4vh;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 2.5vh;
+            opacity: 0.9;
+        }
+
+        .content {
+            flex: 1;
+            padding: 2vh 3vw;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-card {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        .question-card.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(1vh); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card-center-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5vh;
+        }
+
+        .question-header {
+            background-color: #f0f9ff;
+            padding: 1.5vh 2vw;
+            border-radius: 1.5vh;
+            margin-bottom: 1vh;
+            border: 0.3vh solid #87ceeb;
+            text-align: center;
+        }
+
+        .question-title {
+            font-size: 3.5vh;
+            font-weight: bold;
+            color: #4682b4;
+            margin-bottom: 0.5vh;
+        }
+
+        .question-subtitle {
+            font-size: 2.8vh;
+            color: #5a5a5a;
+        }
+
+        .question-timer {
+            position: absolute;
+            top: 2vh;
+            right: 2vw;
+            font-size: 4vh;
+            font-weight: bold;
+            color: #5cb85c;
+            background-color: white;
+            padding: 1vh 2vh;
+            border-radius: 5vh;
+            box-shadow: 0 0.5vh 1.5vh rgba(0,0,0,0.1);
+            min-width: 8vh;
+            text-align: center;
+            z-index: 10;
+        }
+        
+        .question-timer.warning {
+            color: #ff6347;
+            animation: pulse 1s infinite;
+        }
+
+        .encouragement {
+            background-color: #fff8dc;
+            color: #8b6914;
+            padding: 1.5vh;
+            border-radius: 1vh;
+            text-align: center;
+            font-size: 2.5vh;
+            border: 0.3vh solid #ffd700;
+            width: 80%;
+            margin: 1vh auto 0;
+        }
+
+        .input-group {
+            margin-bottom: 1.5vh;
+            width: 100%;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 1vh;
+            font-weight: 600;
+            font-size: 2.5vh;
+        }
+
+        input[type="text"] {
+            width: 60%;
+            padding: 2vh;
+            border: 0.4vh solid #e0e0e0;
+            border-radius: 1vh;
+            font-size: 3vh;
+            text-align: center;
+        }
+
+        .location-buttons,
+        .age-buttons,
+        .place-buttons,
+        .word-buttons,
+        .calc-buttons,
+        .calc2-buttons,
+        .vegetable-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2.5vh;
+            margin-top: 1.5vh;
+        }
+
+        .item-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5vh;
+            margin-top: 2vh;
+        }
+        
+        .item-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 3vw;
+            margin: 2vh 0;
+            padding: 2vh;
+            background: linear-gradient(135deg, #ffefd5 0%, #ffe4b5 100%);
+            border-radius: 2vh;
+        }
+
+        .item-icon {
+            width: 12vh;
+            height: 12vh;
+            font-size: 8vh;
+        }
+
+        .date-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.2vh 1.5vw;
+            margin: 1vh auto 0;
+            max-width: 90%;
+        }
+
+        .numpad-container {
+            width: 28vh;
+            margin: 1vh auto;
+        }
+
+        .numpad-display {
+            padding: 1vh;
+            margin-bottom: 1vh;
+            font-size: 4.5vh;
+            min-height: 8vh;
+            border-radius: 1.2vh;
+        }
+
+        .numpad-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.2vh;
+        }
+        
+        .age-numpad-buttons {
+            gap: 1.2vh;
+            max-width: 35vh;
+            margin: 1vh auto;
+        }
+        
+        .numpad-btn {
+            border-radius: 1vh;
+            background-color: #f0f0f0;
+            color: #333;
+            border: 1px solid #ccc;
+            box-shadow: 0 2px 2px rgba(0,0,0,0.1);
+            padding: 0;
+            font-size: 3.5vh;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.1s ease-out;
+            aspect-ratio: 1.2 / 1;
+        }
+
+        .numpad-btn.delete {
+            background-color: #ff6b6b;
+            color: white;
+        }
+
+        .numpad-btn:hover {
+            background-color: #e0e0e0;
+        }
+        .numpad-btn.delete:hover {
+            background-color: #ff5252;
+        }
+
+        .numpad-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+        }
+
+        .numpad-bottom-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.2vh;
+            margin-top: 1.2vh;
+        }
+
+        .hiragana-keyboard {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 1.2vh 1.2vw;
+            margin: 1vh auto 0;
+            padding: 0 2vw;
+            width: 100%;
+        }
+
+        .hiragana-key, .hiragana-key-placeholder {
+            padding: 1.5vh 0.8vw;
+            font-size: 2.5vh;
+            border-radius: 1vh;
+            border: 2px solid #ccc;
+            background-color: #fff;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+         .hiragana-key:hover {
+            background-color: #e9e9e9;
+         }
+
+        .hiragana-key-placeholder {
+            background-color: transparent;
+            border: none;
+            cursor: default;
+        }
+
+        .hiragana-bottom-controls {
+            display: flex;
+            gap: 1vw;
+            width: 100%;
+            padding: 1vh 2vw 0;
+            justify-content: center;
+        }
+        .hiragana-bottom-controls .hiragana-key {
+            flex: 1;
+            max-width: 15vw;
+        }
+
+        .name-input-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+        }
+        .name-input-container .numpad-display {
+            height: 10vh;
+            font-size: 5vh;
+            margin-bottom: 0.5vh;
+        }
+
+        .hiragana-key.wide { grid-column: span 2; }
+        .hiragana-key.control { background-color: #f8d7da; }
+
+
+        .word-display {
+            padding: 2vh;
+            margin: 2vh 0;
+            font-size: 6vh;
+            border-radius: 2vh;
+            letter-spacing: 2vw;
+        }
+
+        .location-btn,
+        .age-btn,
+        .date-btn,
+        .place-btn,
+        .word-btn,
+        .calc-btn,
+        .calc2-btn,
+        .item-btn,
+        .vegetable-btn {
+            padding: 2.5vh 2vw;
+            border-radius: 1.5vh;
+            font-size: 2.8vh;
+            border: 3px solid #e0e0e0;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            color: #4a4a4a;
+        }
+
+        .location-btn:hover,
+        .age-btn:hover,
+        .date-btn:hover,
+        .place-btn:hover,
+        .word-btn:hover,
+        .calc-btn:hover,
+        .calc2-btn:hover,
+        .item-btn:hover,
+        .vegetable-btn:hover {
+            background-color: #f0fff0;
+            border-color: #5cb85c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .location-btn.selected,
+        .age-btn.selected,
+        .date-btn.selected,
+        .place-btn.selected,
+        .word-btn.selected,
+        .calc-btn.selected,
+        .calc2-btn.selected,
+        .item-btn.selected,
+        .vegetable-btn.selected {
+            background: linear-gradient(135deg, #5cb85c 0%, #4cae4c 100%);
+            color: white;
+            border-color: #45a045;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+            transform: translateY(1px);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 2vw;
+            margin-top: 2vh;
+            padding: 0 5vw;
+        }
+
+        .button-group.numpad-nav {
+            padding: 0;
+            width: 28vh;
+            margin: 1.5vh auto 0;
+        }
+
+        /* This pushes the button group to the bottom */
+        .question-card > .button-group {
+            margin-top: auto;
+        }
+
+        button {
+            padding: 2.2vh 3vw;
+            border-radius: 1.2vh;
+            font-size: 3vh;
+            font-weight: 600;
+        }
+
+        .button-group.numpad-nav button {
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            color: #333;
+            box-shadow: 0 2px 2px rgba(0,0,0,0.1);
+        }
+        .button-group.numpad-nav button:hover {
+            background-color: #e0e0e0;
+        }
+
+        .btn-spp {
+            margin-top: 2vh;
+            padding: 2vh 3vw;
+            font-size: 2.5vh;
+        }
+        
+        .progress-bar {
+            height: 1.5vh;
+            border-radius: 1vh;
+            margin: 0 3vw 1.5vh;
+        }
+
+        .result-section { 
+            padding: 1vh 2vh;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .result-section h2 { font-size: 4.5vh; margin-bottom: 1vh; }
+        .genki-meter { margin: 0; padding: 1.5vh; flex: 1; }
+        .genki-level { font-size: 5.5vh; margin: 0.5vh 0; }
+        .genki-message { font-size: 2.2vh; }
+        .detail-scores { margin: 0; padding: 1.5vh; flex: 1; }
+        .detail-scores h3 { font-size: 2.5vh; margin-bottom: 1vh; }
+        .detail-scores p { font-size: 2vh; line-height: 1.5; }
+        .result-section .button-group {
+            margin-top: 1vh;
+        }
+
+
+        #q11 .card-center-content {
+            gap: 1vh;
+        }
+        
+        @media (max-width: 480px) { /* This might not be needed anymore, but keeping for safety */
+             .button-group { flex-direction: row; }
+             .location-buttons, .age-buttons, .place-buttons, .word-buttons, .calc-buttons, .calc2-buttons, .vegetable-buttons {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="device-wrapper">
+    <div class="container">
+        <div class="header">
+            <h1>🌻 頭の元気チェック</h1>
+            <p>楽しく頭の健康を保ちましょう</p>
+        </div>
+
+        <div class="content">
+            <!-- 省略: 開始画面、名前・場所入力画面は変更なし -->
+            <div id="startScreen" class="question-card active">
+                <div class="card-center-content">
+                    <div class="friendly-icon" style="font-size: 10vh;">😊</div>
+                    <h2 style="font-size: 4vh; color: #5cb85c;">チェックを始めましょう</h2>
+                    <div class="encouragement">
+                        <span class="encouragement-icon">💡</span>
+                        リラックスしてお答えください。間違っても大丈夫です！
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="showInputScreen(1)">はじめる</button>
+                    <button class="btn-success" onclick="showHistory()">📊 履歴を見る</button>
+                </div>
+            </div>
+
+            <div id="nameInputScreen" class="question-card">
+                <div class="question-header">
+                    <div class="question-title">お名前の入力</div>
+                    <div class="question-subtitle">お名前をひらがなで入力してください</div>
+                </div>
+                
+                <div class="name-input-container">
+                    <div class="numpad-display" id="nameDisplay"></div>
+                    <input type="hidden" id="patientName">
+
+                    <div class="hiragana-keyboard">
+                        <!-- Row 1 -->
+                        <button class="hiragana-key" onclick="addHiragana('わ')">わ</button>
+                        <button class="hiragana-key" onclick="addHiragana('ら')">ら</button>
+                        <button class="hiragana-key" onclick="addHiragana('や')">や</button>
+                        <button class="hiragana-key" onclick="addHiragana('ま')">ま</button>
+                        <button class="hiragana-key" onclick="addHiragana('は')">は</button>
+                        <button class="hiragana-key" onclick="addHiragana('な')">な</button>
+                        <button class="hiragana-key" onclick="addHiragana('た')">た</button>
+                        <button class="hiragana-key" onclick="addHiragana('さ')">さ</button>
+                        <button class="hiragana-key" onclick="addHiragana('か')">か</button>
+                        <button class="hiragana-key" onclick="addHiragana('あ')">あ</button>
+                        <!-- Row 2 -->
+                        <button class="hiragana-key" onclick="addHiragana('を')">を</button>
+                        <button class="hiragana-key" onclick="addHiragana('り')">り</button>
+                        <div class="hiragana-key-placeholder"></div>
+                        <button class="hiragana-key" onclick="addHiragana('み')">み</button>
+                        <button class="hiragana-key" onclick="addHiragana('ひ')">ひ</button>
+                        <button class="hiragana-key" onclick="addHiragana('に')">に</button>
+                        <button class="hiragana-key" onclick="addHiragana('ち')">ち</button>
+                        <button class="hiragana-key" onclick="addHiragana('し')">し</button>
+                        <button class="hiragana-key" onclick="addHiragana('き')">き</button>
+                        <button class="hiragana-key" onclick="addHiragana('い')">い</button>
+                        <!-- Row 3 -->
+                        <button class="hiragana-key" onclick="addHiragana('ん')">ん</button>
+                        <button class="hiragana-key" onclick="addHiragana('る')">る</button>
+                        <button class="hiragana-key" onclick="addHiragana('ゆ')">ゆ</button>
+                        <button class="hiragana-key" onclick="addHiragana('む')">む</button>
+                        <button class="hiragana-key" onclick="addHiragana('ふ')">ふ</button>
+                        <button class="hiragana-key" onclick="addHiragana('ぬ')">ぬ</button>
+                        <button class="hiragana-key" onclick="addHiragana('つ')">つ</button>
+                        <button class="hiragana-key" onclick="addHiragana('す')">す</button>
+                        <button class="hiragana-key" onclick="addHiragana('く')">く</button>
+                        <button class="hiragana-key" onclick="addHiragana('う')">う</button>
+                        <!-- Row 4 -->
+                        <button class="hiragana-key" onclick="addHiragana('ー')">ー</button>
+                        <button class="hiragana-key" onclick="addHiragana('れ')">れ</button>
+                        <div class="hiragana-key-placeholder"></div>
+                        <button class="hiragana-key" onclick="addHiragana('め')">め</button>
+                        <button class="hiragana-key" onclick="addHiragana('へ')">へ</button>
+                        <button class="hiragana-key" onclick="addHiragana('ね')">ね</button>
+                        <button class="hiragana-key" onclick="addHiragana('て')">て</button>
+                        <button class="hiragana-key" onclick="addHiragana('せ')">せ</button>
+                        <button class="hiragana-key" onclick="addHiragana('け')">け</button>
+                        <button class="hiragana-key" onclick="addHiragana('え')">え</button>
+                        <!-- Row 5 -->
+                        <div class="hiragana-key-placeholder"></div>
+                        <button class="hiragana-key" onclick="addHiragana('ろ')">ろ</button>
+                        <button class="hiragana-key" onclick="addHiragana('よ')">よ</button>
+                        <button class="hiragana-key" onclick="addHiragana('も')">も</button>
+                        <button class="hiragana-key" onclick="addHiragana('ほ')">ほ</button>
+                        <button class="hiragana-key" onclick="addHiragana('の')">の</button>
+                        <button class="hiragana-key" onclick="addHiragana('と')">と</button>
+                        <button class="hiragana-key" onclick="addHiragana('そ')">そ</button>
+                        <button class="hiragana-key" onclick="addHiragana('こ')">こ</button>
+                        <button class="hiragana-key" onclick="addHiragana('お')">お</button>
+                    </div>
+                     <div class="hiragana-bottom-controls">
+                        <button class="hiragana-key" onclick="addSpecialChar('゛')">゛゜</button>
+                        <button class="hiragana-key" onclick="convertToSmallChar()">小</button>
+                        <button class="hiragana-key" onclick="deleteLastNameChar()">←けす</button>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="showInputScreen(0)">◀ 戻る</button>
+                     <button class="hiragana-key" onclick="addHiragana(' ')" style="flex:2; font-size: 2.5vh;">スペース</button>
+                    <button class="btn-primary" onclick="nextInputScreen()">次へ ▶</button>
+                </div>
+            </div>
+
+            <!-- 年齢入力画面 -->
+            <div id="ageInputScreen" class="question-card">
+                <div class="question-header">
+                    <div class="question-title">年齢の入力</div>
+                    <div class="question-subtitle">ご自身の年齢を入力してください</div>
+                </div>
+                <div class="card-center-content">
+                    <div class="numpad-display" id="ageDisplay" style="width: 50%; margin: 0 auto;"></div>
+                    <input type="hidden" id="patientAge">
+                    
+                    <div class="age-numpad-buttons numpad-container">
+                        <div class="numpad-buttons">
+                            <button class="numpad-btn" onclick="addAgeNumber(1)">1</button>
+                            <button class="numpad-btn" onclick="addAgeNumber(2)">2</button>
+                            <button class="numpad-btn" onclick="addAgeNumber(3)">3</button>
+                            <button class="numpad-btn" onclick="addAgeNumber(4)">4</button>
+                            <button class="numpad-btn" onclick="addAgeNumber(5)">5</button>
+                            <button class="numpad-btn" onclick="addAgeNumber(6)">6</button>
+                            <button class="numpad-btn" onclick="addAgeNumber(7)">7</button>
+                            <button class="numpad-btn" onclick="addAgeNumber(8)">8</button>
+                            <button class="numpad-btn" onclick="addAgeNumber(9)">9</button>
+                        </div>
+                        <div class="numpad-bottom-row">
+                             <button class="numpad-btn" onclick="addAgeNumber(0)" style="grid-column: 1 / 3;">0</button>
+                            <button class="numpad-btn delete" onclick="clearAgeNumber()">けす</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group numpad-nav">
+                    <button onclick="previousInputScreen()">◀ 戻る</button>
+                    <button onclick="nextInputScreen()">次へ ▶</button>
+                </div>
+            </div>
+
+            <div id="locationInputScreen" class="question-card">
+                 <div class="question-header">
+                    <div class="question-title">場所の入力</div>
+                    <div class="question-subtitle">今いらっしゃる場所を選択してください</div>
+                </div>
+                 <div class="card-center-content" style="gap: 1.5vh;">
+                    <div class="input-group" style="width: 80%; margin-bottom: 0;">
+                        <div class="location-buttons">
+                            <button class="location-btn" onclick="selectLocation('病院')">🏥 病院</button>
+                            <button class="location-btn" onclick="selectLocation('施設')">🏢 施設</button>
+                            <button class="location-btn" onclick="selectLocation('家')">🏠 家</button>
+                            <button class="location-btn" onclick="selectLocation('駅')">🚉 駅</button>
+                            <button class="location-btn" onclick="selectLocation('会社')">🏢 会社</button>
+                            <button class="location-btn" onclick="selectLocation('その他')">📍 その他</button>
+                        </div>
+                        <input type="hidden" id="currentLocation" value="">
+                    </div>
+                    <div class="input-group" style="width: 80%; margin-bottom: 0;">
+                        <label for="examinerName">一緒にチェックする方のお名前（任意）</label>
+                        <input type="text" id="examinerName" placeholder="お名前を入力してください（省略可）">
+                    </div>
+                 </div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="previousInputScreen()">◀ 戻る</button>
+                    <button class="btn-primary" onclick="startTest()">🎯 チェック開始</button>
+                </div>
+            </div>
+
+            <!-- 進捗バー -->
+            <div id="progressContainer" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <!-- 質問1: 年齢 -->
+            <div id="q1" class="question-card">
+                <div class="question-timer" id="timer1">30</div>
+                <div class="question-header">
+                    <div class="question-title">【質問1】年齢について</div>
+                    <div class="question-subtitle">お歳はいくつですか？</div>
+                </div>
+                 <div class="card-center-content">
+                    <div class="age-buttons" id="ageButtonsContainer">
+                        <!-- 年齢ボタンは動的に生成されます -->
+                    </div>
+                    <div class="encouragement" style="width: auto;">
+                        <span class="encouragement-icon">💝</span>
+                        答えは、覚えてなくてもかまいません。思い出そうとすることが大事です。
+                    </div>
+                </div>
+                <input type="hidden" id="q1_selected_age" value="">
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="previousQuestion(1)">◀ 戻る</button>
+                    <button class="btn-primary" onclick="nextQuestion(1)">いいですね！次へ ▶</button>
+                </div>
+            </div>
+
+            <!-- 質問2: 日時の見当識 -->
+            <div id="q2" class="question-card">
+                <div class="question-timer" id="timer2">30</div>
+                <div class="question-header">
+                    <div class="question-title">【質問2】今日の日付</div>
+                    <div class="question-subtitle">今日は何年何月何日、何曜日でしょうか？</div>
+                </div>
+                <div class="card-center-content">
+                    <div class="date-buttons" id="dateButtonsContainer">
+                        <!-- 日付ボタンは動的に生成されます -->
+                    </div>
+                     <div class="encouragement" style="width: auto;">
+                        <span class="encouragement-icon">📅</span>
+                        少しずつでOKです。「思い出す」だけで脳はちゃんと動いています。
+                    </div>
+                </div>
+                <input type="hidden" id="q2_year" value="">
+                <input type="hidden" id="q2_month" value="">
+                <input type="hidden" id="q2_day" value="">
+                <input type="hidden" id="q2_weekday" value="">
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="previousQuestion(2)">◀ 戻る</button>
+                    <button class="btn-primary" onclick="nextQuestion(2)">次もがんばってみましょう ▶</button>
+                </div>
+            </div>
+
+            <!-- 質問3: 場所の見当識 -->
+            <div id="q3" class="question-card">
+                <div class="question-timer" id="timer3">30</div>
+                <div class="question-header">
+                    <div class="question-title">【質問3】今いる場所</div>
+                    <div class="question-subtitle">私たちが今いる場所はどこでしょうか？</div>
+                </div>
+                <div class="card-center-content">
+                    <div class="place-buttons">
+                        <button class="place-btn" onclick="selectPlace('会社')">🏢 会社</button>
+                        <button class="place-btn" onclick="selectPlace('駅')">🚉 駅</button>
+                        <button class="place-btn" onclick="selectPlace('施設')">🏢 施設</button>
+                        <button class="place-btn" onclick="selectPlace('病院')">🏥 病院</button>
+                        <button class="place-btn" onclick="selectPlace('家')">🏠 家</button>
+                        <button class="place-btn" onclick="selectPlace('その他')">📍 その他</button>
+                    </div>
+                     <div class="encouragement" style="width: auto;">
+                        <span class="encouragement-icon">🗺️</span>
+                        周りを見回してみてください。きっと分かりますよ。
+                    </div>
+                </div>
+                <input type="hidden" id="q3_selected_place" value="">
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="previousQuestion(3)">◀ 戻る</button>
+                    <button class="btn-primary" onclick="nextQuestion(3)">よくできました！次へ ▶</button>
+                </div>
+            </div>
+
+            <!-- 質問4: 3つの言葉の記銘 -->
+            <div id="q4" class="question-card">
+                <div class="question-timer" id="timer4">30</div>
+                <div class="question-header">
+                    <div class="question-title">【質問4】言葉を覚えましょう</div>
+                    <div class="question-subtitle">これから表示する3つの言葉を覚えてください<br>あとでまた聞きますね</div>
+                </div>
+                <div class="card-center-content">
+                    <div class="word-display" id="wordDisplay">
+                        <!-- 単語は動的に表示されます -->
+                    </div>
+                    <div class="encouragement" style="width: auto;">
+                        <span class="encouragement-icon">🧠</span>
+                        ゆっくり覚えてください。楽しみながらやりましょう！
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="previousQuestion(4)">◀ 戻る</button>
+                    <button class="btn-primary" onclick="nextQuestion(4)">覚えました ▶</button>
+                </div>
+            </div>
+
+            <!-- 質問5: 計算（1問目） -->
+            <div id="q5" class="question-card">
+                <div class="question-timer" id="timer5">30</div>
+                <div class="question-header">
+                    <div class="question-title">【質問5】簡単な計算（その1）</div>
+                    <div class="question-subtitle">100から7を引くといくつになるでしょう？</div>
+                </div>
+                <div class="card-center-content">
+                    <div class="calc-buttons" id="calcButtonsContainer">
+                        <!-- 計算ボタンは動的に生成されます -->
+                    </div>
+                    <div class="encouragement" style="width: auto;">
+                        <span class="encouragement-icon">🔢</span>
+                        落ち着いて計算してみてください。正解じゃなくても大丈夫！
+                    </div>
+                </div>
+                <input type="hidden" id="q5_selected_calc" value="">
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="previousQuestion(5)">◀ 戻る</button>
+                    <button class="btn-primary" onclick="nextQuestion(5)">がんばってます！次へ ▶</button>
+                </div>
+            </div>
+
+            <!-- 質問6: 計算（2問目） -->
+            <div id="q6" class="question-card">
+                <div class="question-timer" id="timer6">30</div>
+                <div class="question-header">
+                    <div class="question-title">【質問6】簡単な計算（その2）</div>
+                    <div class="question-subtitle">93から7を引くといくつになるでしょう？</div>
+                </div>
+                <div class="card-center-content">
+                    <div class="calc2-buttons" id="calc2ButtonsContainer">
+                        <!-- 計算ボタンは動的に生成されます -->
+                    </div>
+                    <div class="encouragement" style="width: auto;">
+                        <span class="encouragement-icon">✨</span>
+                        もう少しです！あなたならできます。
+                    </div>
+                </div>
+                <input type="hidden" id="q6_selected_calc" value="">
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="previousQuestion(6)">◀ 戻る</button>
+                    <button class="btn-primary" onclick="nextQuestion(6)">素晴らしい！次へ ▶</button>
+                </div>
+            </div>
+
+            <!-- 質問7: 数字の逆唱（1問目） -->
+            <div id="q7" class="question-card">
+                <div class="question-timer" id="timer7">30</div>
+                <div class="question-header">
+                    <div class="question-title">【質問7】数字を逆から（その1）</div>
+                    <div class="question-subtitle">数字を逆の順番で入力してください</div>
+                </div>
+                <div class="card-center-content">
+                    <p style="font-size: 3.5vh; color: #ff8c00; font-weight: bold;">「6-8-2」を逆から入力してください</p>
+                    <div class="numpad-container">
+                        <div class="numpad-display" id="numpadDisplay7"></div>
+                        <div class="numpad-buttons">
+                            <button class="numpad-btn" onclick="addNumber7(1)">1</button>
+                            <button class="numpad-btn" onclick="addNumber7(2)">2</button>
+                            <button class="numpad-btn" onclick="addNumber7(3)">3</button>
+                            <button class="numpad-btn" onclick="addNumber7(4)">4</button>
+                            <button class="numpad-btn" onclick="addNumber7(5)">5</button>
+                            <button class="numpad-btn" onclick="addNumber7(6)">6</button>
+                            <button class="numpad-btn" onclick="addNumber7(7)">7</button>
+                            <button class="numpad-btn" onclick="addNumber7(8)">8</button>
+                            <button class="numpad-btn" onclick="addNumber7(9)">9</button>
+                        </div>
+                        <div class="numpad-bottom-row">
+                            <button class="numpad-btn" onclick="addNumber7(0)" style="grid-column: 1 / 3;">0</button>
+                            <button class="numpad-btn delete" onclick="clearNumpad7()">けす</button>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" id="q7_input" value="">
+                <div class="button-group numpad-nav">
+                    <button onclick="previousQuestion(7)">◀ 戻る</button>
+                    <button onclick="nextQuestion(7)">次へ ▶</button>
+                </div>
+            </div>
+
+            <!-- 質問8: 数字の逆唱（2問目） -->
+            <div id="q8" class="question-card">
+                <div class="question-timer" id="timer8">30</div>
+                <div class="question-header">
+                    <div class="question-title">【質問8】数字を逆から（その2）</div>
+                    <div class="question-subtitle">もう一度、数字を逆の順番で入力してください</div>
+                </div>
+                <div class="card-center-content">
+                    <p style="font-size: 3.5vh; color: #ff8c00; font-weight: bold;">「3-5-2-9」を逆から入力してください</p>
+                    <div class="numpad-container">
+                        <div class="numpad-display" id="numpadDisplay8"></div>
+                        <div class="numpad-buttons">
+                            <button class="numpad-btn" onclick="addNumber8(1)">1</button>
+                            <button class="numpad-btn" onclick="addNumber8(2)">2</button>
+                            <button class="numpad-btn" onclick="addNumber8(3)">3</button>
+                            <button class="numpad-btn" onclick="addNumber8(4)">4</button>
+                            <button class="numpad-btn" onclick="addNumber8(5)">5</button>
+                            <button class="numpad-btn" onclick="addNumber8(6)">6</button>
+                            <button class="numpad-btn" onclick="addNumber8(7)">7</button>
+                            <button class="numpad-btn" onclick="addNumber8(8)">8</button>
+                            <button class="numpad-btn" onclick="addNumber8(9)">9</button>
+                        </div>
+                        <div class="numpad-bottom-row">
+                             <button class="numpad-btn" onclick="addNumber8(0)" style="grid-column: 1 / 3;">0</button>
+                             <button class="numpad-btn delete" onclick="clearNumpad8()">けす</button>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" id="q8_input" value="">
+                <div class="button-group numpad-nav">
+                    <button onclick="previousQuestion(8)">◀ 戻る</button>
+                    <button onclick="nextQuestion(8)">次へ ▶</button>
+                </div>
+            </div>
+
+            <!-- 質問9: 3つの言葉の遅延再生 -->
+            <div id="q9" class="question-card">
+                <div class="question-timer" id="timer9">30</div>
+                <div class="question-header">
+                    <div class="question-title">【質問9】言葉を思い出しましょう</div>
+                    <div class="question-subtitle">先ほど覚えた言葉を選んでください</div>
+                </div>
+                <div class="card-center-content">
+                    <div class="word-buttons" style="grid-template-columns: repeat(6, 1fr); width: 90%;">
+                        <button class="word-btn" onclick="selectWord('自転車')">🚲 自転車</button>
+                        <button class="word-btn" onclick="selectWord('猫')">🐱 猫</button>
+                        <button class="word-btn" onclick="selectWord('犬')">🐕 犬</button>
+                        <button class="word-btn" onclick="selectWord('電車')">🚃 電車</button>
+                        <button class="word-btn" onclick="selectWord('桜')">🌸 桜</button>
+                        <button class="word-btn" onclick="selectWord('梅')">🌺 梅</button>
+                    </div>
+                     <div class="encouragement" style="width: auto;">
+                        <span class="encouragement-icon">💭</span>
+                        思い出せるものだけで大丈夫です。リラックスして！
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="previousQuestion(9)">◀ 戻る</button>
+                    <button class="btn-primary" onclick="nextQuestion(9)">よくがんばりました！次へ ▶</button>
+                </div>
+            </div>
+
+            <!-- 質問10: 5つの物品記銘（表示） -->
+            <div id="q10" class="question-card">
+                <div class="question-timer" id="timer10">30</div>
+                <div class="question-header">
+                    <div class="question-title">【質問10】イラストを覚えましょう</div>
+                    <div class="question-subtitle">表示されるイラストをよく見て覚えてください</div>
+                </div>
+                <div class="card-center-content">
+                    <div class="item-display" id="itemDisplay">
+                        <!-- アイテムは動的に表示されます -->
+                    </div>
+                     <div class="encouragement" style="width: auto;">
+                        <span class="encouragement-icon">👀</span>
+                        じっくり見てくださいね。楽しい絵ですよ！
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="previousQuestion(10)">◀ 戻る</button>
+                    <button class="btn-primary" onclick="showItemSelection()">覚えました ▶</button>
+                </div>
+            </div>
+
+            <!-- 質問10-2: 5つの物品記銘（選択） -->
+            <div id="q10b" class="question-card">
+                <div class="question-timer" id="timer10b">30</div>
+                <div class="question-header">
+                    <div class="question-title">【質問10】何があったでしょう？</div>
+                    <div class="question-subtitle">覚えているものを選んでください</div>
+                </div>
+                 <div class="card-center-content">
+                    <div class="item-buttons" style="width: 80%;">
+                        <button class="item-btn" onclick="selectItem('コイン')">🪙 コイン</button>
+                        <button class="item-btn" onclick="selectItem('ペン')">✏️ ペン</button>
+                        <button class="item-btn" onclick="selectItem('タバコ')">🚬 タバコ</button>
+                        <button class="item-btn" onclick="selectItem('鍵')">🔑 鍵</button>
+                        <button class="item-btn" onclick="selectItem('時計')">⏰ 時計</button>
+                        <button class="item-btn" onclick="selectItem('犬')">🐕 犬</button>
+                        <button class="item-btn" onclick="selectItem('猫')">🐈 猫</button>
+                        <button class="item-btn" onclick="selectItem('桜')">🌸 桜</button>
+                    </div>
+                     <div class="encouragement" style="width: auto;">
+                        <span class="encouragement-icon">🎯</span>
+                        覚えているものだけで大丈夫です。楽しく選んでください！
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="backToItemDisplay()">◀ もう一度見る</button>
+                    <button class="btn-primary" onclick="nextQuestion(10)">最後の問題へ ▶</button>
+                </div>
+            </div>
+
+            <!-- 質問11: 野菜の選択 -->
+            <div id="q11" class="question-card">
+                <div class="question-timer" id="timer11">30</div>
+                <div class="question-header">
+                    <div class="question-title">【質問11】野菜を選びましょう</div>
+                    <div class="question-subtitle">野菜だと思うものを選んでください</div>
+                </div>
+                 <div class="card-center-content" id="q11-content">
+                    <div class="vegetable-buttons" id="vegetableSelectionContainer" style="width: 80%;">
+                        <!-- 野菜選択ボタンは動的に生成されます -->
+                    </div>
+                    <div class="encouragement" style="width: auto;">
+                        <span class="encouragement-icon">🥬</span>
+                        最後の問題です！楽しく選んでくださいね。
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="previousQuestion(11)">◀ 戻る</button>
+                    <button class="btn-orange" onclick="calculateResult()">🎊 結果を見る</button>
+                </div>
+            </div>
+
+            <!-- 結果画面 -->
+            <div id="resultScreen" class="question-card">
+                <div class="result-section">
+                    <div class="friendly-icon" style="font-size: 6vh; margin-bottom: 1vh;">🎉</div>
+                    <h2>おつかれさまでした！</h2>
+                    
+                    <div style="display: flex; gap: 2vw; align-items: stretch; flex: 1;">
+                        <div class="genki-meter" style="flex: 1; margin: 0;">
+                            <p style="font-size: 2.5vh; margin-bottom: 1vh;">今のあなたの「頭の元気度」は…</p>
+                            <div id="genkiLevel" class="genki-level"></div>
+                            <div id="genkiMessage" class="genki-message"></div>
+                        </div>
+
+                        <div class="detail-scores" id="detailScores" style="flex: 1; margin: 0;">
+                            <h3>📊 今日のチェック結果</h3>
+                            <div id="detailScoresContent"></div>
+                        </div>
+                    </div>
+
+                    <div class="button-group" style="margin-top: 1vh;">
+                        <button class="btn-primary" onclick="saveResult()">💾 結果を保存</button>
+                        <button class="btn-orange" onclick="saveAndEmailCSV()">📧 結果を送信</button>
+                        <button class="btn-success" onclick="resetTest()">🔄 もう一度チェック</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 履歴画面 -->
+            <div id="historyScreen" class="question-card">
+                <div style="text-align: center; margin-bottom: 1vh;">
+                    <span style="font-size: 5vh;">📚</span>
+                    <h2 style="color: #5cb85c; display: inline;">これまでの記録</h2>
+                </div>
+                <div id="historyList" style="flex: 1; overflow-y: auto; padding: 1vh; border: 1px solid #ccc; border-radius: 1vh;"></div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="resetTest()">◀ 戻る</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <script>
+        // 既存のJavaScriptコードを変更なしでここにペースト
+        // ... (previous script remains largely the same, but with one addition for new keyboard)
+        let currentQuestion = 0;
+        let currentInputStep = 0; // 0: start, 1: name, 2: age, 3: location
+        let selectedWords = [];
+        let selectedWordsForQ9 = [];
+        let wordHints = {};
+        let numpadInput7 = '';
+        let numpadInput8 = '';
+        let displayedItems = [];
+        let selectedItems = [];
+        let selectedVegetables = [];
+        let countdownInterval;
+        let questionTimers = {};
+        let testData = {
+            patientName: '',
+            patientAge: '',
+            currentLocation: '',
+            examinerName: '',
+            testDate: new Date().toLocaleString('ja-JP'),
+            scores: {
+                q1: 0, q2: 0, q3: 0, q4: 0, q5: 0,
+                q6: 0, q7: 0, q8: 0, q9: 0, q10: 0, q11: 0
+            },
+            q3_hint_used: false,
+            interpretation: ''
+        };
+
+        let timerInterval;
+        let timerSeconds = 60;
+        let correctDateInfo = {};
+
+        const wordPool = [
+            { word: '自転車', category: '乗り物' }, { word: '猫', category: '動物' },
+            { word: '犬', category: '動物' }, { word: '電車', category: '乗り物' },
+            { word: '桜', category: '植物' }, { word: '梅', category: '植物' }
+        ];
+
+        const itemPool = [
+            { name: 'コイン', emoji: '🪙' }, { name: 'ペン', emoji: '✏️' },
+            { name: 'タバコ', emoji: '🚬' }, { name: '鍵', emoji: '🔑' },
+            { name: '時計', emoji: '⏰' }, { name: '犬', emoji: '🐕' },
+            { name: '猫', emoji: '🐈' }, { name: '桜', emoji: '🌸' }
+        ];
+
+        const foodItems = [
+            { name: 'にんじん', isVegetable: true }, { name: 'キャベツ', isVegetable: true },
+            { name: 'ごぼう', isVegetable: true }, { name: 'ジャガイモ', isVegetable: true },
+            { name: 'レタス', isVegetable: true }, { name: 'トマト', isVegetable: true },
+            { name: '納豆', isVegetable: false }, { name: 'パン', isVegetable: false },
+            { name: '白米', isVegetable: false }
+        ];
+
+        // --- 新しい入力画面の制御 ---
+        function showInputScreen(step) {
+            document.querySelectorAll('.question-card').forEach(card => card.classList.remove('active'));
+            document.getElementById('progressContainer').style.display = 'none';
+
+            currentInputStep = step;
+
+            switch(step) {
+                case 0: document.getElementById('startScreen').classList.add('active'); break;
+                case 1: document.getElementById('nameInputScreen').classList.add('active'); break;
+                case 2: document.getElementById('ageInputScreen').classList.add('active'); break;
+                case 3: document.getElementById('locationInputScreen').classList.add('active'); break;
+            }
+        }
+
+        function nextInputScreen() {
+            let isValid = false;
+            switch(currentInputStep) {
+                case 1: // Name
+                    const patientName = document.getElementById('patientName').value;
+                    if (patientName.trim() !== '') {
+                        testData.patientName = patientName.trim();
+                        isValid = true;
+                    } else {
+                        alert('お名前を入力してください');
+                    }
+                    break;
+                case 2: // Age
+                    const patientAge = document.getElementById('patientAge').value;
+                    if (patientAge && parseInt(patientAge) > 0) {
+                        testData.patientAge = patientAge;
+                        isValid = true;
+                    } else {
+                        alert('年齢を正しく入力してください');
+                    }
+                    break;
+            }
+            if (isValid) showInputScreen(currentInputStep + 1);
+        }
+        
+        // ADDED: Special character function for hiragana keyboard
+        function addSpecialChar(char) {
+            const nameInput = document.getElementById('patientName');
+            const nameDisplay = document.getElementById('nameDisplay');
+            if (nameInput.value.length === 0) return;
+
+            const lastChar = nameInput.value.slice(-1);
+            const dakutenMap = {
+                'か':'が', 'き':'ぎ', 'く':'ぐ', 'け':'げ', 'こ':'ご',
+                'さ':'ざ', 'し':'じ', 'す':'ず', 'せ':'ぜ', 'そ':'ぞ',
+                'た':'だ', 'ち':'ぢ', 'つ':'づ', 'て':'で', 'と':'ど',
+                'は':'ば', 'ひ':'び', 'ふ':'ぶ', 'へ':'べ', 'ほ':'ぼ'
+            };
+            const handakutenMap = {
+                'は':'ぱ', 'ひ':'ぴ', 'ふ':'ぷ', 'へ':'ぺ', 'ほ':'ぽ'
+            };
+            
+            let newChar = null;
+            // Cycle logic: は -> ば -> ぱ -> は
+            const dakutenInverse = Object.fromEntries(Object.entries(dakutenMap).map(a => a.reverse()));
+            const handakutenInverse = Object.fromEntries(Object.entries(handakutenMap).map(a => a.reverse()));
+
+            if (handakutenInverse[lastChar]) { // is pa-gyo? -> convert to ha-gyo
+                 newChar = handakutenInverse[lastChar];
+            } else if (dakutenInverse[lastChar]) { // is ba-gyo or ga-gyo etc?
+                const baseChar = dakutenInverse[lastChar];
+                if(handakutenMap[baseChar]) { // is ha-gyo? -> convert to pa-gyo
+                    newChar = handakutenMap[baseChar];
+                } else { // is not ha-gyo? -> convert to base char
+                    newChar = baseChar;
+                }
+            } else if (dakutenMap[lastChar]) { // is base char? -> convert to dakuten
+                newChar = dakutenMap[lastChar];
+            }
+
+
+            if(newChar) {
+                nameInput.value = nameInput.value.slice(0, -1) + newChar;
+                nameDisplay.textContent = nameInput.value;
+            }
+        }
+        
+        function convertToSmallChar() {
+            const nameInput = document.getElementById('patientName');
+            const nameDisplay = document.getElementById('nameDisplay');
+            if (nameInput.value.length === 0) return;
+
+            const smallCharMap = {
+                'あ': 'ぁ', 'い': 'ぃ', 'う': 'ぅ', 'え': 'ぇ', 'お': 'ぉ',
+                'つ': 'っ', 'や': 'ゃ', 'ゆ': 'ゅ', 'よ': 'ょ'
+            };
+
+            const lastChar = nameInput.value.slice(-1);
+            if (smallCharMap[lastChar]) {
+                nameInput.value = nameInput.value.slice(0, -1) + smallCharMap[lastChar];
+                nameDisplay.textContent = nameInput.value;
+            }
+        }
+
+
+        function previousInputScreen() {
+            showInputScreen(currentInputStep - 1);
+        }
+
+        function addHiragana(char) {
+            const nameInput = document.getElementById('patientName');
+            const nameDisplay = document.getElementById('nameDisplay');
+            nameInput.value += char;
+            nameDisplay.textContent = nameInput.value;
+        }
+
+        function deleteLastNameChar() {
+            const nameInput = document.getElementById('patientName');
+            const nameDisplay = document.getElementById('nameDisplay');
+            nameInput.value = nameInput.value.slice(0, -1);
+            nameDisplay.textContent = nameInput.value;
+        }
+
+        function addAgeNumber(num) {
+            const ageInput = document.getElementById('patientAge');
+            const ageDisplay = document.getElementById('ageDisplay');
+            if (ageInput.value.length < 3) {
+                ageInput.value += num.toString();
+                ageDisplay.textContent = ageInput.value + ' さい';
+            }
+        }
+
+        function clearAgeNumber() {
+            const ageInput = document.getElementById('patientAge');
+            const ageDisplay = document.getElementById('ageDisplay');
+            ageInput.value = '';
+            ageDisplay.textContent = '';
+        }
+        // --- ここまで新しい入力画面の制御 ---
+
+        function startQuestionTimer(questionNum) {
+            if (questionTimers[questionNum]) clearInterval(questionTimers[questionNum]);
+            
+            let seconds = 30;
+            const timerElement = document.getElementById(`timer${questionNum}`);
+            if (!timerElement) return;
+
+            timerElement.textContent = seconds;
+            timerElement.classList.remove('warning');
+
+            questionTimers[questionNum] = setInterval(() => {
+                seconds--;
+                timerElement.textContent = seconds;
+                if (seconds <= 10) timerElement.classList.add('warning');
+                
+                if (seconds <= 0) {
+                    clearInterval(questionTimers[questionNum]);
+                    saveAnswer(questionNum);
+                    if (questionNum < 11) {
+                        showQuestion(questionNum + 1);
+                    } else {
+                        calculateResult();
+                    }
+                }
+            }, 1000);
+        }
+
+        function stopQuestionTimer(questionNum) {
+            if (questionTimers[questionNum]) {
+                clearInterval(questionTimers[questionNum]);
+                questionTimers[questionNum] = null;
+            }
+        }
+
+        function selectLocation(location) {
+            document.querySelectorAll('.location-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.closest('.location-btn').classList.add('selected');
+            document.getElementById('currentLocation').value = location;
+        }
+
+        function selectPlace(place) {
+            document.querySelectorAll('.place-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.closest('.place-btn').classList.add('selected');
+            document.getElementById('q3_selected_place').value = place;
+        }
+
+        function selectWord(word) {
+            const button = event.target.closest('.word-btn');
+            button.classList.toggle('selected');
+            if (button.classList.contains('selected')) {
+                selectedWordsForQ9.push(word);
+            } else {
+                selectedWordsForQ9 = selectedWordsForQ9.filter(w => w !== word);
+            }
+        }
+
+        function selectItem(item) {
+            const button = event.target.closest('.item-btn');
+            button.classList.toggle('selected');
+            if (button.classList.contains('selected')) {
+                selectedItems.push(item);
+            } else {
+                selectedItems = selectedItems.filter(i => i !== item);
+            }
+        }
+
+        function selectVegetable(name) {
+            const button = event.target.closest('.vegetable-btn');
+            button.classList.toggle('selected');
+            if (button.classList.contains('selected')) {
+                selectedVegetables.push(name);
+            } else {
+                selectedVegetables = selectedVegetables.filter(v => v !== name);
+            }
+        }
+
+        function selectCalc(value) {
+            document.querySelectorAll('.calc-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.closest('.calc-btn').classList.add('selected');
+            document.getElementById('q5_selected_calc').value = value;
+        }
+
+        function selectCalc2(value) {
+            document.querySelectorAll('.calc2-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.closest('.calc2-btn').classList.add('selected');
+            document.getElementById('q6_selected_calc').value = value;
+        }
+
+        function addNumber7(num) {
+            numpadInput7 += num.toString();
+            document.getElementById('numpadDisplay7').textContent = numpadInput7;
+            document.getElementById('q7_input').value = numpadInput7;
+        }
+
+        function clearNumpad7() {
+            numpadInput7 = '';
+            document.getElementById('numpadDisplay7').textContent = '';
+            document.getElementById('q7_input').value = '';
+        }
+
+        function addNumber8(num) {
+            numpadInput8 += num.toString();
+            document.getElementById('numpadDisplay8').textContent = numpadInput8;
+            document.getElementById('q8_input').value = numpadInput8;
+        }
+
+        function clearNumpad8() {
+            numpadInput8 = '';
+            document.getElementById('numpadDisplay8').textContent = '';
+            document.getElementById('q8_input').value = '';
+        }
+
+        function generateRandomWords() {
+            const shuffled = [...wordPool].sort(() => Math.random() - 0.5);
+            selectedWords = shuffled.slice(0, 3);
+            selectedWords.forEach(item => { wordHints[item.word] = item.category; });
+            const wordDisplay = document.getElementById('wordDisplay');
+            wordDisplay.textContent = selectedWords.map(item => item.word).join(' ');
+        }
+
+        function generateRandomItems() {
+            const shuffled = [...itemPool].sort(() => Math.random() - 0.5);
+            displayedItems = shuffled.slice(0, 5);
+            const itemDisplay = document.getElementById('itemDisplay');
+            itemDisplay.innerHTML = '';
+            displayedItems.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'item-icon';
+                itemDiv.textContent = item.emoji;
+                itemDisplay.appendChild(itemDiv);
+            });
+        }
+
+        function generateVegetableButtons() {
+            const selectionContainer = document.getElementById('vegetableSelectionContainer');
+            selectionContainer.innerHTML = '';
+            const shuffledFoods = [...foodItems].sort(() => Math.random() - 0.5);
+            shuffledFoods.forEach(item => {
+                const button = document.createElement('button');
+                button.className = 'vegetable-btn';
+                button.textContent = item.name;
+                button.onclick = () => selectVegetable(item.name);
+                selectionContainer.appendChild(button);
+            });
+        }
+
+        function generateCalcButtons() {
+            const calcContainer = document.getElementById('calcButtonsContainer');
+            calcContainer.innerHTML = '';
+            let numbers = [93];
+            while (numbers.length < 6) {
+                let randomNum = Math.floor(Math.random() * 30) + 70;
+                if (!numbers.includes(randomNum)) numbers.push(randomNum);
+            }
+            numbers.sort(() => Math.random() - 0.5);
+            numbers.forEach(num => {
+                const button = document.createElement('button');
+                button.className = 'calc-btn';
+                button.textContent = num;
+                button.onclick = () => selectCalc(num);
+                calcContainer.appendChild(button);
+            });
+        }
+
+        function generateCalc2Buttons() {
+            const calc2Container = document.getElementById('calc2ButtonsContainer');
+            calc2Container.innerHTML = '';
+            let numbers = [86];
+            while (numbers.length < 6) {
+                let randomNum = Math.floor(Math.random() * 33) + 60;
+                if (!numbers.includes(randomNum)) numbers.push(randomNum);
+            }
+            numbers.sort(() => Math.random() - 0.5);
+            numbers.forEach(num => {
+                const button = document.createElement('button');
+                button.className = 'calc2-btn';
+                button.textContent = num;
+                button.onclick = () => selectCalc2(num);
+                calc2Container.appendChild(button);
+            });
+        }
+
+        function generateAgeButtons() {
+            const actualAge = parseInt(testData.patientAge);
+            const ageContainer = document.getElementById('ageButtonsContainer');
+            ageContainer.innerHTML = '';
+            let ages = [actualAge];
+            while (ages.length < 6) {
+                let randomAge = actualAge + Math.floor(Math.random() * 21) - 10;
+                if (randomAge > 0 && randomAge < 120 && !ages.includes(randomAge)) ages.push(randomAge);
+            }
+            ages.sort((a, b) => a - b);
+            ages.forEach(age => {
+                const button = document.createElement('button');
+                button.className = 'age-btn';
+                button.textContent = `${age}歳`;
+                button.onclick = () => selectAge(age, actualAge);
+                ageContainer.appendChild(button);
+            });
+        }
+
+        function selectAge(selectedAge, actualAge) {
+            document.querySelectorAll('.age-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.closest('.age-btn').classList.add('selected');
+            document.getElementById('q1_selected_age').value = selectedAge;
+        }
+
+        function generateDateButtons() {
+            const dateContainer = document.getElementById('dateButtonsContainer');
+            dateContainer.innerHTML = '';
+            const today = new Date();
+            const correctYear = today.getFullYear();
+            const correctMonth = today.getMonth() + 1;
+            const correctDay = today.getDate();
+            const weekdays = ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'];
+            const correctWeekday = weekdays[today.getDay()];
+            correctDateInfo = { year: correctYear, month: correctMonth, day: correctDay, weekday: correctWeekday };
+
+            let years = [correctYear];
+            while (years.length < 3) { let y = correctYear + Math.floor(Math.random() * 5) - 2; if (!years.includes(y)) years.push(y); }
+            years.sort((a, b) => a - b);
+
+            let months = [correctMonth];
+            while (months.length < 3) { let m = Math.floor(Math.random() * 12) + 1; if (!months.includes(m)) months.push(m); }
+            months.sort((a, b) => a - b);
+            
+            let days = [correctDay];
+            while (days.length < 3) { let d = Math.floor(Math.random() * 31) + 1; if (!days.includes(d)) days.push(d); }
+            days.sort((a, b) => a - b);
+
+            let weekdayOptions = [correctWeekday];
+            while (weekdayOptions.length < 3) { let w = weekdays[Math.floor(Math.random() * 7)]; if (!weekdayOptions.includes(w)) weekdayOptions.push(w); }
+            
+            for (let i = 0; i < 3; i++) {
+                ['year', 'month', 'day', 'weekday'].forEach(type => {
+                    const btn = document.createElement('button');
+                    btn.className = 'date-btn';
+                    let value, text;
+                    if (type === 'year') { value = years[i]; text = `${value}年`; }
+                    if (type === 'month') { value = months[i]; text = `${value}月`; }
+                    if (type === 'day') { value = days[i]; text = `${value}日`; }
+                    if (type === 'weekday') { value = weekdayOptions[i]; text = value; }
+                    btn.textContent = text;
+                    btn.dataset.type = type;
+                    btn.dataset.value = value;
+                    btn.onclick = () => selectDate(type, value);
+                    dateContainer.appendChild(btn);
+                });
+            }
+        }
+
+        function selectDate(type, value) {
+            document.querySelectorAll(`.date-btn[data-type="${type}"]`).forEach(btn => btn.classList.remove('selected'));
+            event.target.closest('.date-btn').classList.add('selected');
+            document.getElementById(`q2_${type}`).value = value;
+        }
+
+        function showItemSelection() {
+            stopQuestionTimer(10);
+            document.getElementById('q10').classList.remove('active');
+            document.getElementById('q10b').classList.add('active');
+            selectedItems = [];
+            document.querySelectorAll('.item-btn').forEach(btn => btn.classList.remove('selected'));
+            startQuestionTimer('10b');
+        }
+
+        function backToItemDisplay() {
+            stopQuestionTimer('10b');
+            document.getElementById('q10b').classList.remove('active');
+            document.getElementById('q10').classList.add('active');
+            startQuestionTimer(10);
+        }
+
+        function startTest() {
+            const currentLocation = document.getElementById('currentLocation').value;
+            const examinerName = document.getElementById('examinerName').value || '（記入なし）';
+
+            if (!testData.patientName || !testData.patientAge || !currentLocation) {
+                alert('お名前、年齢、今いる場所をすべて入力・選択してください');
+                showInputScreen(3); // Stay on location screen if incomplete
+                return;
+            }
+
+            testData.currentLocation = currentLocation;
+            testData.examinerName = examinerName;
+
+            generateAgeButtons();
+            generateDateButtons();
+            generateRandomWords();
+            generateCalcButtons();
+            generateCalc2Buttons();
+            generateRandomItems();
+            generateVegetableButtons();
+
+            document.querySelectorAll('.question-card').forEach(card => card.classList.remove('active'));
+            document.getElementById('progressContainer').style.display = 'block';
+            showQuestion(1);
+        }
+
+        function showQuestion(num) {
+            document.querySelectorAll('.question-card').forEach(card => card.classList.remove('active'));
+            // Special case for q10b
+            if (num.toString() === '10b') {
+                 document.getElementById('q10b').classList.add('active');
+            } else {
+                 document.getElementById(`q${num}`).classList.add('active');
+            }
+           
+            currentQuestion = num;
+
+            if (num === 7) clearNumpad7();
+            if (num === 8) clearNumpad8();
+            
+            startQuestionTimer(num);
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const qNum = parseInt(currentQuestion.toString(), 10);
+            const progress = (qNum / 11) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+        }
+
+        function nextQuestion(current) {
+            stopQuestionTimer(current);
+            saveAnswer(current);
+            if (current < 11) {
+                showQuestion(current + 1);
+            }
+        }
+
+        function previousQuestion(current) {
+            stopQuestionTimer(current);
+            if (current > 1) {
+                if(current.toString() === '10b'){
+                    backToItemDisplay();
+                } else {
+                    showQuestion(current - 1);
+                }
+            }
+        }
+
+        function saveAnswer(questionNum) {
+            const qNum = questionNum.toString();
+            switch(qNum) {
+                case '1':
+                    const selectedAge = parseInt(document.getElementById('q1_selected_age').value);
+                    const actualAge = parseInt(testData.patientAge);
+                    testData.scores.q1 = (selectedAge && Math.abs(selectedAge - actualAge) <= 2) ? 1 : 0;
+                    break;
+                case '2':
+                    let q2Score = 0;
+                    if (parseInt(document.getElementById('q2_year').value) === correctDateInfo.year) q2Score++;
+                    if (parseInt(document.getElementById('q2_month').value) === correctDateInfo.month) q2Score++;
+                    if (parseInt(document.getElementById('q2_day').value) === correctDateInfo.day) q2Score++;
+                    if (document.getElementById('q2_weekday').value === correctDateInfo.weekday) q2Score++;
+                    testData.scores.q2 = q2Score;
+                    break;
+                case '3':
+                    testData.scores.q3 = (document.getElementById('q3_selected_place').value === testData.currentLocation) ? 2 : 0;
+                    break;
+                case '4': testData.scores.q4 = 3; break;
+                case '5': testData.scores.q5 = (parseInt(document.getElementById('q5_selected_calc').value) === 93) ? 1 : 0; break;
+                case '6': testData.scores.q6 = (parseInt(document.getElementById('q6_selected_calc').value) === 86) ? 1 : 0; break;
+                case '7': testData.scores.q7 = (document.getElementById('q7_input').value === '286') ? 1 : 0; break;
+                case '8': testData.scores.q8 = (document.getElementById('q8_input').value === '9253') ? 1 : 0; break;
+                case '9':
+                    let q9Score = 0;
+                    selectedWords.forEach(item => { if (selectedWordsForQ9.includes(item.word)) q9Score += 2; });
+                    testData.scores.q9 = Math.min(q9Score, 6);
+                    break;
+                case '10': // This is now for q10b
+                    let q10Score = 0;
+                    displayedItems.forEach(item => { if (selectedItems.includes(item.name)) q10Score++; });
+                    testData.scores.q10 = Math.min(q10Score, 5);
+                    break;
+                case '11': break; // Handled in calculateResult
+            }
+        }
+
+        function getGenkiResult(score) {
+            let level = '', levelClass = 'genki-normal', message = '';
+            if (score >= 29) {
+                level = '👑【理想的】';
+                levelClass = 'genki-excellent';
+                message = '素晴らしいです！頭は非常に元気で、理想的な状態です。この調子を維持しましょう。';
+            } else if (score >= 27) {
+                level = '😊【元気】';
+                levelClass = 'genki-excellent';
+                message = '良い状態です。頭は元気に働いています。日々の生活を楽しみましょう。';
+            } else if (score >= 25) {
+                level = '👍【ほぼ元気】';
+                levelClass = 'genki-good';
+                message = 'なかなか良い状態です。このまま元気を保っていきましょう。';
+            } else if (score >= 23) {
+                level = '🍵【少しお疲れ気味】';
+                levelClass = 'genki-good';
+                message = '少し頭がお疲れ気味かもしれません。ゆっくり休む時間も大切にしましょう。';
+            } else if (score >= 21) {
+                level = '😌【お疲れの様子】';
+                levelClass = 'genki-normal';
+                message = '頭がお疲れのようです。リラックスできることを見つけて、気分転換をしてみましょう。';
+            } else if (score >= 19) {
+                level = '👨‍👩‍👧‍👦【家族と相談して】';
+                levelClass = 'genki-normal';
+                message = '少し心配な点があるかもしれません。ご家族など、身近な方と今日のことを話してみましょう。';
+            } else if (score >= 17) {
+                level = '🏥【お医者さんと相談して】';
+                levelClass = 'genki-normal';
+                message = '一度、かかりつけのお医者さんに相談してみることをお勧めします。早めの相談が安心につながります。';
+            } else { // 0 to 16
+                level = '🩺【お医者さんに検査してもらおう】';
+                levelClass = 'genki-normal';
+                message = '心配な状態かもしれません。専門のお医者さんに一度、詳しく検査してもらうことを強くお勧めします。';
+            }
+            return { level, levelClass, message };
+        }
+
+        function calculateResult() {
+            Object.keys(questionTimers).forEach(key => stopQuestionTimer(key));
+
+            let q11Score = 0;
+            selectedVegetables.forEach(vegName => {
+                const foodItem = foodItems.find(item => item.name === vegName);
+                if (foodItem) q11Score += foodItem.isVegetable ? 1 : -1;
+            });
+            testData.scores.q11 = Math.max(0, Math.min(q11Score, 5));
+            
+            const totalScore = Object.values(testData.scores).reduce((a, b) => a + b, 0);
+
+            const { level, levelClass, message } = getGenkiResult(totalScore);
+            document.getElementById('genkiLevel').textContent = level;
+            document.getElementById('genkiLevel').className = `genki-level ${levelClass}`;
+            document.getElementById('genkiMessage').textContent = message;
+
+            testData.interpretation = totalScore >= 21 ? '正常範囲' : (totalScore >= 11 ? '軽度認知障害の可能性' : '認知症の可能性');
+            const calcScore = testData.scores.q5 + testData.scores.q6;
+            const reverseScore = testData.scores.q7 + testData.scores.q8;
+            const detailScoresHtml = `
+                <p>年齢: ${testData.scores.q1}/1</p>
+                <p>日付: ${testData.scores.q2}/4</p>
+                <p>場所: ${testData.scores.q3}/2</p>
+                <p>言葉記憶: ${testData.scores.q4}/3</p>
+                <p>計算: ${calcScore}/2</p>
+                <p>数字逆唱: ${reverseScore}/2</p>
+                <p>言葉想起: ${testData.scores.q9}/6</p>
+                <p>物品記銘: ${testData.scores.q10}/5</p>
+                <p>野菜識別: ${testData.scores.q11}/5</p>
+                <p style="margin-top: 1vh; font-weight: bold; font-size: 2.5vh; color: #5cb85c;">合計: ${totalScore}/30点</p>
+            `;
+            document.getElementById('detailScoresContent').innerHTML = detailScoresHtml;
+
+            document.querySelectorAll('.question-card').forEach(card => card.classList.remove('active'));
+            document.getElementById('progressContainer').style.display = 'none';
+            document.getElementById('resultScreen').classList.add('active');
+        }
+
+        function saveResult() {
+            const totalScore = Object.values(testData.scores).reduce((a, b) => a + b, 0);
+            const result = { ...testData, totalScore, id: Date.now() };
+            let history = JSON.parse(localStorage.getItem('hdsrHistory')) || [];
+            history.unshift(result);
+            if (history.length > 50) history = history.slice(0, 50);
+            localStorage.setItem('hdsrHistory', JSON.stringify(history));
+            alert('結果を保存しました！');
+        }
+
+        function saveAndEmailCSV() {
+            const totalScore = Object.values(testData.scores).reduce((a, b) => a + b, 0);
+            const csvHeaders = ['チェック日時','お名前','年齢','チェック場所','一緒にチェックした方','総得点','年齢得点','日時見当識得点','場所見当識得点','言葉記銘得点','計算得点','数字逆唱得点','遅延再生得点','物品記銘得点','言語流暢性得点','判定'];
+            const csvData = [
+                testData.testDate, testData.patientName, testData.patientAge, testData.currentLocation,
+                testData.examinerName, totalScore, testData.scores.q1, testData.scores.q2,
+                testData.scores.q3, testData.scores.q4, (testData.scores.q5 + testData.scores.q6),
+                (testData.scores.q7 + testData.scores.q8), testData.scores.q9, testData.scores.q10,
+                testData.scores.q11, testData.interpretation
+            ].map(item => `"${item}"`).join(',');
+            
+            const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+            const csvContent = csvHeaders.join(',') + '\n' + csvData;
+            const blob = new Blob([bom, csvContent], { type: 'text/csv;charset=utf-8' });
+            const fileName = `頭の元気チェック_${testData.patientName}_${new Date().toISOString().split('T')[0]}.csv`;
+            
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = fileName;
+            a.click();
+            URL.revokeObjectURL(a.href);
+
+            saveResult();
+
+            const subject = encodeURIComponent(`頭の元気チェック結果: ${testData.patientName}様`);
+            const body = encodeURIComponent(`結果を添付ファイルとしてダウンロードしましたので、ご確認ください。`);
+            window.location.href = `mailto:masanao.o@dandpmedia.net?subject=${subject}&body=${body}`;
+        }
+
+        function showHistory() {
+            const history = JSON.parse(localStorage.getItem('hdsrHistory')) || [];
+            let historyHtml = history.length === 0 ? '<p style="text-align: center; color: #666; padding-top: 2vh;">履歴がありません</p>' : '';
+            history.forEach(item => {
+                historyHtml += `
+                    <div class="history-item" style="padding: 1.5vh; font-size: 2vh;">
+                        <div>
+                            <strong style="font-size: 2.2vh; color: #5cb85c;">${item.patientName}様</strong> (${item.patientAge}歳)<br>
+                            ${item.testDate} - <strong>${item.totalScore}/30点</strong>
+                        </div>
+                        <button class="btn-primary" style="flex: 0.4; font-size: 2vh;" onclick='alert("詳細表示は準備中です")'>詳細</button>
+                    </div>`;
+            });
+            document.getElementById('historyList').innerHTML = historyHtml;
+            document.querySelectorAll('.question-card').forEach(card => card.classList.remove('active'));
+            document.getElementById('historyScreen').classList.add('active');
+        }
+
+        function resetTest() {
+            Object.values(questionTimers).forEach(timer => clearInterval(timer));
+            clearInterval(countdownInterval);
+            testData = {
+                patientName: '', patientAge: '', currentLocation: '', examinerName: '',
+                testDate: new Date().toLocaleString('ja-JP'),
+                scores: { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0, q6: 0, q7: 0, q8: 0, q9: 0, q10: 0, q11: 0 },
+                interpretation: ''
+            };
+            selectedWords = []; selectedWordsForQ9 = []; wordHints = {};
+            numpadInput7 = ''; numpadInput8 = ''; displayedItems = [];
+            selectedItems = []; selectedVegetables = []; questionTimers = {};
+            document.getElementById('patientName').value = '';
+            document.getElementById('nameDisplay').textContent = '';
+            document.getElementById('patientAge').value = '';
+            document.getElementById('ageDisplay').textContent = '';
+            document.getElementById('currentLocation').value = '';
+            document.querySelectorAll('.location-btn.selected').forEach(b => b.classList.remove('selected'));
+            showInputScreen(0);
+        }
+    </script>
+</body>
+</html>
+
